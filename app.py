@@ -104,7 +104,7 @@ def load_languages():
     except Exception:
         return {
             "english": "en", "urdu": "ur", "hindi": "hi", "arabic": "ar",
-            "french": "fr", "spanish": "es", "german": "de", "chinese (simplified)": "zh-CN",
+            "french": "fr", "spanish": "es", "german": "de", "chinese simplified": "zh-CN",
             "japanese": "ja", "korean": "ko", "turkish": "tr", "russian": "ru"
         }
 
@@ -164,12 +164,13 @@ with right_col:
                 try:
                     translated_text = GoogleTranslator(source=src_code, target=tgt_code).translate(input_text)
                 except Exception:
-                    # Automatic Backup Engine: MyMemory Translator
+                    # Automatic Backup Engine: MyMemory Translator (uses full language names like 'english', 'urdu')
                     try:
-                        backup_src = "en" if src_code == "auto" else src_code
-                        translated_text = MyMemoryTranslator(source=backup_src, target=tgt_code).translate(input_text)
+                        backup_src = "english" if source_lang == "Auto-Detect" else source_lang.lower()
+                        backup_tgt = target_lang.lower()
+                        translated_text = MyMemoryTranslator(source=backup_src, target=backup_tgt).translate(input_text)
                     except Exception as e2:
-                        st.error(f"❌ Translation service busy. Please try again in a moment: {e2}")
+                        st.error(f"❌ Translation failed: {e2}")
 
                 if translated_text:
                     st.session_state.history.append({
@@ -190,3 +191,4 @@ with right_col:
                         st.audio(audio_fp, format="audio/mp3")
                     except Exception:
                         st.info("🔇 Audio playback isn't supported for this specific language yet.")
+
